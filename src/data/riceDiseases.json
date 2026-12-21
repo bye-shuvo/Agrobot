@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Blast",
+    "symptoms": "Diamond-shaped lesions on leaves, with gray or white centers and brown borders.",
+    "management": "Use resistant varieties and balanced nitrogen; remove infected residues and follow local integrated disease management.",
+    "precautions": "Avoid excessive nitrogen, maintain field sanitation, and confirm diagnosis before applying any pesticide.",
+    "source": "BRRI/IRRI rice disease guidance",
+    "verified": false,
+    "verification_note": "Confirm this entry against a current BRRI or IRRI publication before relying on it."
+  },
+  {
+    "name": "Bacterial Leaf Blight",
+    "symptoms": "Water-soaked yellow-to-white lesions along leaf margins that later turn gray or straw-colored.",
+    "management": "Use resistant varieties, manage irrigation water, and remove infected plant residues.",
+    "precautions": "Avoid field-to-field water transfer, control weeds, and consult a local agriculture officer.",
+    "source": "BRRI/IRRI rice disease guidance",
+    "verified": false,
+    "verification_note": "Confirm this entry against a current BRRI or IRRI publication before relying on it."
+  },
+  {
+    "name": "Brown Spot",
+    "symptoms": "Circular to oval brown spots on leaves, often with yellow halos.",
+    "management": "Use healthy seed, balanced fertility, and resistant varieties where available.",
+    "precautions": "Reduce seed and soil stress; verify potassium and soil nutrition before treatment.",
+    "source": "BRRI/IRRI rice disease guidance",
+    "verified": false,
+    "verification_note": "Confirm this entry against a current BRRI or IRRI publication before relying on it."
+  },
+  {
+    "name": "Sheath Blight",
+    "symptoms": "Green-gray lesions on leaf sheaths near the waterline that expand into irregular patches.",
+    "management": "Avoid dense planting and excess nitrogen; remove residues and use locally recommended resistant practices.",
+    "precautions": "Improve air circulation and confirm threshold levels before fungicide use.",
+    "source": "BRRI/IRRI rice disease guidance",
+    "verified": false,
+    "verification_note": "Confirm this entry against a current BRRI or IRRI publication before relying on it."
+  },
+  {
+    "name": "Tungro",
+    "symptoms": "Stunted plants with yellow-orange leaves and reduced tillering.",
+    "management": "Use tungro-resistant varieties and synchronize planting; control green leafhopper vectors.",
+    "precautions": "Remove infected plants early and report severe spread to the local agriculture office.",
+    "source": "BRRI/IRRI rice disease guidance",
+    "verified": false,
+    "verification_note": "Confirm this entry against a current BRRI or IRRI publication before relying on it."
+  }
+]
