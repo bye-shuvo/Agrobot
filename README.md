@@ -1,60 +1,148 @@
-# Project Documentation: AgroSync
+# AGROBOT
 
-## 1. Abstract
-AgroSync is an innovative, localized web application designed to bridge the gap between advanced agricultural technology and smallholder farmers in Bangladesh. By leveraging modern machine learning and accessible web interfaces, the platform addresses critical challenges in crop health management and resource optimization. The core of AgroSync consists of a deep-learning-based Convolutional Neural Network (CNN) tailored for the immediate identification of rice leaf diseases, coupled with a dynamic, context-aware agricultural assistant and a high-precision seed requirement calculation API. Operating entirely under a tailored context that emphasizes low-overhead, fast interaction, and high usability, AgroSync provides farmers, agronomists, and agricultural extension workers with instant diagnostics and actionable recommendations. The project demonstrates how localized, field-specific digital interventions can optimize inputs, reduce crop losses, and contribute significantly to sustainable food security.
+AGROBOT is an agriculture-focused AI assistant built for farmers and agricultural learners. It provides practical farming guidance and analyzes uploaded photos of crops, livestock, soil, fields, pests, produce, irrigation systems, and farm equipment.
 
----
+The app uses structured AI photo analysis to identify the agricultural subject, describe visible conditions, list possible concerns, estimate rice-leaf disease status, and suggest safe next steps. It also supports follow-up questions about an analyzed image and conversations in the user's language.
 
-## 2. Project Overview
+> Photo analysis is an estimate, not a laboratory diagnosis. Important crop decisions should be confirmed with a local agriculture officer or veterinarian.
 
-### 2.1 Project Identity
-*   **Project Name:** AgroSync
-*   **Production Deployment:** [agrosyncbd.vercel.app](https://agrosyncbd.vercel.app)
-*   **Source Code Repository:** [github.com/bye-shuvo/Agrosync](https://github.com/bye-shuvo/Agrosync)
+## Source Code
 
-### 2.2 Core Objectives
-AgroSync was built to democratize precision agriculture. In many developing regions, traditional methods of diagnosing crop diseases rely heavily on visual inspections by overextended field officers, leading to delayed interventions and massive yield losses. AgroSync counters this by providing:
-1.  **Instantaneous Diagnosis:** Real-time analysis of leaf tissue via user-submitted imagery.
-2.  **Resource Efficiency:** Precise computation of input requirements to minimize waste and reduce overhead costs for small-scale farmers.
-3.  **Accessible Extension Support:** An intelligent, context-restricted conversational interface acting as a first-line agricultural consultant.
+- Repository: [github.com/bye-shuvo/Agrobot](https://github.com/bye-shuvo/Agrobot)
+- Frontend: React and Vite
+- Server: Vercel-compatible Node.js API
+- AI provider: OpenRouter
 
----
+## Features
 
-## 3. Core Architectural Modules
+### Agriculture photo detection
 
-The application is built using a modern 3-tier architecture, combining high-performance web frontends with specialized backend processing nodes.
+- Checks whether an uploaded photo is agriculture-related.
+- Identifies crops, livestock, soil, fields, equipment, produce, pests, irrigation, or other farm subjects.
+- Reports visible observations, possible issues, confidence, and practical recommendations.
+- Rejects unrelated photos rather than presenting them as agricultural assessments.
 
+### Rice leaf disease analysis
+
+When a photo clearly shows a rice leaf, AGROBOT checks:
+
+- Healthy or diseased leaf type
+- Possible disease name
+- Estimated severity
+- Estimated percentage of the visible leaf affected
+- Visible symptoms and recommended next steps
+
+The rice disease reference includes Blast, Bacterial Leaf Blight, Brown Spot, Sheath Blight, and Tungro. Some reference entries are explicitly marked as unverified and require confirmation against current local guidance.
+
+### Agricultural chat
+
+- Answers practical agriculture questions.
+- Restricts the assistant to agricultural topics and basic introductions.
+- Uses conversation history for relevant follow-up responses.
+- Supports follow-up questions after a photo analysis.
+- Avoids invented pesticide doses and directs health concerns to qualified local professionals.
+
+## Technology Stack
+
+- React 18
+- Vite 6
+- Tailwind CSS 4
+- Node.js
+- OpenRouter vision-capable AI models
+- Vercel deployment
+- Node.js built-in test runner
+
+## Project Structure
+
+```text
+api/
+  chat.js          Server entry point for chat and image analysis
+src/
+  Components/      React chatbot interface
+  data/            Rice disease reference data
+  lib/             Chat, image analysis, and file handling
+test-images/       Example images
+public/            Static assets
 ```
-   [ User Interface: React / Tailwind CSS ]
-                      │
-                      ▼
-   [ Application Layer: Node.js / Express ]
-                      │
-         ┌────────────┴────────────┐
-         ▼                         ▼
-  [ Image Model ]           [ Intelligent Chatbot ]
-  (Rice Disease Tagging)      (Agricultural Context)
+
+## Getting Started
+
+### Requirements
+
+- Node.js 18 or newer
+- npm
+- An OpenRouter API key
+
+### Installation
+
+```bash
+npm install
 ```
 
-### 3.1 Rice Leaf Disease Detection
-The premier feature of AgroSync is its computer vision module. The system handles image uploads directly from mobile devices or webcams, executing standard preprocessing layers before passing the matrices to an inference engine.
-*   **Input Validation:** The model verifies if the structural characteristics of the image match a rice leaf (`is_rice_leaf`). Non-agricultural or invalid uploads are filtered automatically with explicit corrective guidance.
-*   **Classification & Quantification:** Valid leaves are classified into health states (`Healthy` or `Diseased`). For infected specimens, the specific disease is isolated, and an algorithmic estimation calculates the overall affected surface area percentage (`diseased_area_percentage`).
-*   **Output Structure:** All analysis is bound tightly to a strict JSON structure, enforcing predictability for frontend rendering layers.
+### Environment configuration
 
-### 3.2 The AgroSync Conversational Assistant
-To provide interactive utility, AgroSync incorporates a highly disciplined conversational agent configured with tight system constraints:
-*   **Strict Knowledge Boundary:** The assistant is restricted to agricultural workflows, crop care, farming practices, and explicit platform guidance. Out-of-bounds queries are rejected uniformly to protect computational bandwidth.
-*   **Platform Tool Integration:** The chatbot operates as an interactive funnel. Whenever a user inquires about plant vulnerabilities, it provides brief agricultural guidance and directs them to the *Crop Disease Detector*. If field sizing or density metrics are discussed, it redirects users seamlessly to the *Seed Calculator*.
+Copy `.env.example` to `.env` and configure it:
 
-### 3.3 Personalized Seed Calculator API
-A math-heavy utility module that allows users to optimize their resource deployment. By supplying structural metrics—such as total cultivation area, regional spacing variations, and targeted crop types—the system computes optimized seed counts, mitigating the risks of over-purchasing or under-sowing.
+```env
+OPENROUTER_API_KEY=your_openrouter_api_key
+OPENROUTER_VISION_MODEL=google/gemini-3.1-flash-lite
+```
 
----
+`OPENROUTER_API_KEY` is required. `OPENROUTER_VISION_MODEL` is optional and defaults to `google/gemini-3.1-flash-lite`.
 
-## 4. Technology Stack
+### Run locally
 
-*   **Frontend Ecosystem:** React.js, Vite (for optimized hot module replacement and client-side bundling), Tailwind CSS (for mobile-responsive layouts tailored for field environments).
-*   **Backend Application Server:** Node.js, Express.js.
-*   **Database Management System:** MySQL (configured for optimized relational indexing of user profiles, session tokens, and aggregate agricultural logging).
-*   **AI Inference Layer:** Integrated client-side REST patterns for high-throughput image matrices and text extraction tokens.
+```bash
+npm run dev
+```
+
+Open the local URL printed by Vite.
+
+### Build for production
+
+```bash
+npm run build
+npm run preview
+```
+
+## Available Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Create a production build |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run Node.js tests |
+
+## API
+
+The application sends requests to `POST /api/chat`.
+
+Supported request types:
+
+| Type | Purpose |
+| --- | --- |
+| `chat` | General agriculture chat |
+| `analyze` | Analyze an uploaded agriculture photo |
+| `followup` | Ask a question about a previous photo analysis |
+
+The upload limit is 2 MB. JPEG image data is validated before it is sent to the AI provider.
+
+## Deployment
+
+The project can be deployed on Vercel. Add `OPENROUTER_API_KEY` and, optionally, `OPENROUTER_VISION_MODEL` to the Vercel project environment variables, then build and deploy from the repository.
+
+## Testing
+
+Run the test suite with:
+
+```bash
+npm test
+```
+
+The tests cover API routing, chat responses, image validation, structured analysis, rice and non-rice agriculture photos, follow-up questions, and malformed input handling.
+
+## License
+
+No license has been declared for this repository. Copyright remains with the project author unless a license is added.
