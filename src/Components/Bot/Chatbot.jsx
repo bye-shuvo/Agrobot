@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import bottomRightOverlay from "../../assets/bottom-right-overlay.png";
 import grassLine from "../../assets/grass-line.png";
+import headerLeaves from "../../assets/top-left-overlay.png";
 import { getGreetingResponse } from "../../lib/greeting.js";
 import {
   analyzeAgricultureImage,
@@ -219,12 +221,7 @@ const Chatbot = () => {
 
   const handleDeleteChat = (chatId) => {
     const chat = chatState.chats.find((item) => item.id === chatId);
-    if (
-      !chat ||
-      !window.confirm(`Delete "${chat.title || "New chat"}"? This cannot be undone.`)
-    ) {
-      return;
-    }
+    if (!chat) return;
 
     const remainingChats = chatState.chats.filter(
       (item) => item.id !== chatId && item.messages.length > 0,
@@ -648,8 +645,20 @@ const Chatbot = () => {
         onDeleteChat={handleDeleteChat}
         onClearChats={handleClearChats}
       />
-      <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-primary/10 px-4 md:hidden">
+      <main className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden">
+        <img
+          src={headerLeaves}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-14 z-0 h-24 object-cover object-top opacity-[0.25] md:top-0 md:h-60"
+        />
+        <img
+          src={bottomRightOverlay}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 right-0 z-0 h-auto max-h-[55%] w-[min(26rem,85%)] object-contain object-right-bottom opacity-[0.2] sm:w-[min(20rem,75%)]"
+        />
+        <header className="relative z-10 flex h-14 shrink-0 items-center gap-3 border-b border-primary/10 px-4 md:hidden">
           <button
             type="button"
             onClick={() => setIsSidebarOpen(true)}
@@ -670,7 +679,7 @@ const Chatbot = () => {
         </header>
 
         {isEmpty ? (
-          <section className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 pt-5">
+          <section className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto pt-5">
             <div className="flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-6 py-6 text-center">
               <div>
                 <h1 className="font-display text-3xl font-bold leading-tight text-primary sm:text-4xl">
@@ -685,12 +694,23 @@ const Chatbot = () => {
                 onChoose={(question) => handleSendMessage(question)}
               />
             </div>
-            <div className="w-full max-w-3xl">
-              <Composer {...composerProps} />
-              <img
-                src={grassLine}
-                alt=""
-                className="mx-auto mt-3 h-5 w-full max-w-3xl object-cover object-top opacity-90"
+            <div className="w-full">
+              <div className="mx-auto w-full max-w-3xl">
+                <Composer {...composerProps} />
+              </div>
+              <div
+                aria-hidden="true"
+                className="mt-3 h-6 w-full max-w-none bg-sidebar opacity-90"
+                style={{
+                  maskImage: `url(${grassLine})`,
+                  maskSize: "cover",
+                  maskPosition: "top",
+                  maskRepeat: "no-repeat",
+                  WebkitMaskImage: `url(${grassLine})`,
+                  WebkitMaskSize: "cover",
+                  WebkitMaskPosition: "top",
+                  WebkitMaskRepeat: "no-repeat",
+                }}
               />
             </div>
           </section>
@@ -713,13 +733,13 @@ const Chatbot = () => {
                 Attach the photo again to ask follow-up questions about this analysis.
               </p>
             )}
-            <div className="shrink-0 border-t border-primary/10 bg-page/95 pt-3">
+            <div className="relative z-10 shrink-0 border-t border-primary/10 bg-page/95 pt-3">
               <Composer {...composerProps} />
             </div>
           </>
         )}
         {storageError && (
-          <p className="px-3 pb-2 text-center text-xs text-[#8a2c20]" role="status">
+          <p className="relative z-10 px-3 pb-2 text-center text-xs text-[#8a2c20]" role="status">
             Chat history could not be saved in this browser.
           </p>
         )}

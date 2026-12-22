@@ -332,8 +332,8 @@ const askModel = async (messages, env, options = {}) => {
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://agrosyncbd.vercel.app",
-        "X-Title": "AgroSync",
+        "HTTP-Referer": "https://agrobot.vercel.app",
+        "X-Title": "Agrobot",
       },
       body: JSON.stringify({
         model,

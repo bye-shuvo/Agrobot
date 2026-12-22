@@ -38,7 +38,7 @@ const MessageList = ({
     <div
       ref={listRef}
       onScroll={handleScroll}
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6"
+      className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6"
       aria-label="Conversation"
       aria-live="polite"
     >

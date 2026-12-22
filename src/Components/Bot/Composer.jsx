@@ -70,7 +70,7 @@ const Composer = ({
           event.preventDefault();
           onSubmit();
         }}
-        className="rounded-3xl border border-primary/20 bg-white shadow-[0_8px_28px_rgba(35,71,47,0.08)] focus-within:border-primary/45"
+        className="rounded-3xl border border-primary/20 bg-white shadow-[0_8px_28px_rgba(35,71,47,0.08)]"
       >
         {attachment && (
           <div className="mx-3 mt-3 flex items-center gap-3 rounded-2xl bg-user/70 p-2">
@@ -142,7 +142,7 @@ const Composer = ({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-primary hover:bg-user focus-within:ring-2 focus-within:ring-primary"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-primary hover:bg-user"
             aria-label="Attach a crop photo"
             title="Attach a crop photo"
           >
@@ -157,7 +157,7 @@ const Composer = ({
             onPaste={handlePaste}
             placeholder={placeholder}
             aria-label="Message AGROBOT"
-            className="max-h-[200px] min-h-11 min-w-0 flex-1 resize-none bg-transparent px-1 py-2.5 leading-6 text-ink placeholder:text-ink/60"
+            className="max-h-[200px] min-h-11 min-w-0 flex-1 resize-none bg-transparent px-1 py-2.5 leading-6 text-ink outline-none placeholder:text-ink/60"
           />
           {isRequestBusy ? (
             <button
