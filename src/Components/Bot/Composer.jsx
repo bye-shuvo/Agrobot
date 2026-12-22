@@ -16,9 +16,17 @@ const Composer = ({
   imageError,
   placeholder,
   onStop,
+  mode,
+  guidedForm,
+  onGuidedFormChange,
+  isGuidedFormValid,
+  cropGroups,
+  cropUnits,
+  getCropTopics,
 }) => {
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
+  const cropTopics = getCropTopics(guidedForm.cropName);
 
   const handleRemoveAttachment = () => {
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -72,6 +80,99 @@ const Composer = ({
         }}
         className="rounded-3xl border border-primary/20 bg-white shadow-[0_8px_28px_rgba(35,71,47,0.08)]"
       >
+        {mode === "form" && (
+          <div className="space-y-3 border-b border-primary/10 px-4 pb-4 pt-4">
+            <div className="flex items-center gap-2 text-primary">
+              <i className="fa-solid fa-seedling" aria-hidden="true"></i>
+              <h2 className="font-semibold">Plan crop and seed needs by area</h2>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="grid gap-1 text-sm font-semibold text-ink">
+                Crop
+                <select
+                  required
+                  value={guidedForm.cropName}
+                  onChange={(event) =>
+                    onGuidedFormChange("cropName", event.target.value)
+                  }
+                  className="min-h-11 w-full rounded-xl border border-primary/20 bg-page px-3 font-normal text-ink focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <option value="">Choose a crop</option>
+                  {cropGroups.map((group) => (
+                    <optgroup
+                      key={`${group.type}-${group.category}`}
+                      label={`${group.category} · ${group.type}`}
+                    >
+                      {group.crops.map((crop) => (
+                        <option key={crop.name} value={crop.name}>
+                          {crop.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+              <label className="grid gap-1 text-sm font-semibold text-ink">
+                What do you need help with?
+                <select
+                  required
+                  value={guidedForm.topicId}
+                  onChange={(event) =>
+                    onGuidedFormChange("topicId", event.target.value)
+                  }
+                  disabled={!guidedForm.cropName}
+                  className="min-h-11 w-full rounded-xl border border-primary/20 bg-page px-3 font-normal text-ink focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <option value="">Choose a topic</option>
+                  {cropTopics.map((topic) => (
+                    <option key={topic.id} value={topic.id}>
+                      {topic.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="grid gap-1 text-sm font-semibold text-ink">
+                Farm area <span className="font-normal text-ink/70">(optional)</span>
+                <input
+                  type="number"
+                  min="0.01"
+                  step="any"
+                  value={guidedForm.area}
+                  onChange={(event) =>
+                    onGuidedFormChange("area", event.target.value)
+                  }
+                  placeholder="e.g. 2"
+                  className="min-h-11 w-full rounded-xl border border-primary/20 bg-page px-3 font-normal text-ink placeholder:text-ink/60 focus-visible:outline-2 focus-visible:outline-primary"
+                />
+              </label>
+              <label className="grid gap-1 text-sm font-semibold text-ink">
+                Area unit
+                <select
+                  value={guidedForm.unitName}
+                  onChange={(event) =>
+                    onGuidedFormChange("unitName", event.target.value)
+                  }
+                  className="min-h-11 w-full rounded-xl border border-primary/20 bg-page px-3 font-normal text-ink focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  {cropUnits.map((unit) => (
+                    <option key={unit.name} value={unit.name}>
+                      {unit.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {!guidedForm.cropName || !guidedForm.topicId ? (
+              <p className="text-sm text-ink/70">
+                Choose a crop and topic to send a guided question.
+              </p>
+            ) : !isGuidedFormValid ? (
+              <p className="text-sm text-ink/70">
+                Enter an area of at least 0.01, or leave it blank.
+              </p>
+            ) : null}
+          </div>
+        )}
         {attachment && (
           <div className="mx-3 mt-3 flex items-center gap-3 rounded-2xl bg-user/70 p-2">
             <img
@@ -150,13 +251,18 @@ const Composer = ({
           </button>
           <textarea
             ref={textareaRef}
+            id="agrobot-message-input"
             rows={1}
             value={value}
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
             placeholder={placeholder}
-            aria-label="Message AGROBOT"
+            aria-label={
+              mode === "form"
+                ? "Add a specific question (optional)"
+                : "Message AGROBOT"
+            }
             className="max-h-[200px] min-h-11 min-w-0 flex-1 resize-none bg-transparent px-1 py-2.5 leading-6 text-ink outline-none placeholder:text-ink/60"
           />
           {isRequestBusy ? (
@@ -172,7 +278,11 @@ const Composer = ({
           ) : (
             <button
               type="submit"
-              disabled={isBusy || (!value.trim() && !attachment)}
+              disabled={
+                isBusy ||
+                (mode === "form" && !isGuidedFormValid) ||
+                (!value.trim() && !attachment && mode !== "form")
+              }
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white hover:bg-sidebar disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Send message"
               title="Send message"

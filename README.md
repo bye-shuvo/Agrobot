@@ -37,6 +37,8 @@ The rice disease reference includes Blast, Bacterial Leaf Blight, Brown Spot, Sh
 ### Agricultural chat
 
 - Answers practical agriculture questions.
+- Offers AI chat and a guided crop form with crop-specific topics, farm area, and units from the crop and unit reference data.
+- Uses the saved crop reference to estimate planting quantities locally when the AI service is unavailable.
 - Restricts the assistant to agricultural topics and basic introductions.
 - Uses conversation history for relevant follow-up responses.
 - Supports follow-up questions after a photo analysis.
@@ -59,7 +61,7 @@ api/
   chat.js          Server entry point for chat and image analysis
 src/
   Components/      React chatbot interface
-  data/            Rice disease reference data
+  data/            Crop, land-unit, and rice disease reference data
   lib/             Chat, image analysis, and file handling
 test-images/       Example images
 public/            Static assets

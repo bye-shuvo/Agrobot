@@ -3,7 +3,10 @@ import { flushSync } from "react-dom";
 import bottomRightOverlay from "../../assets/bottom-right-overlay.png";
 import grassLine from "../../assets/grass-line.png";
 import headerLeaves from "../../assets/top-left-overlay.png";
+import cropData from "../../data/Crops.json";
+import unitData from "../../data/Units.json";
 import { getGreetingResponse } from "../../lib/greeting.js";
+import { createCropGuidance } from "../../lib/cropGuidance.js";
 import {
   analyzeAgricultureImage,
   describeAnalysis,
@@ -21,6 +24,7 @@ const starterImageQuestions = [
   "What is shown in this farm photo?",
   "What should I pay attention to?",
 ];
+const cropGuidance = createCropGuidance(cropData, unitData);
 
 const createId = () =>
   globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -84,6 +88,13 @@ const getRecentTextMessages = (messages) =>
 const Chatbot = () => {
   const [chatState, setChatState] = useState(readChatState);
   const [input, setInput] = useState("");
+  const [mode, setMode] = useState("ai");
+  const [guidedForm, setGuidedForm] = useState({
+    cropName: "",
+    topicId: "",
+    area: "",
+    unitName: "Acre",
+  });
   const [attachment, setAttachment] = useState(null);
   const [photoContext, setPhotoContext] = useState(() => {
     const initialChat =
@@ -273,7 +284,7 @@ const Chatbot = () => {
     setImageError("");
   };
 
-  const runRequest = async ({ chatId, request }) => {
+  const runRequest = async ({ chatId, request, offlineFallback }) => {
     if (activeRequestRef.current) return;
     const controller = new AbortController();
     activeRequestRef.current = controller;
@@ -299,16 +310,25 @@ const Chatbot = () => {
       });
     } catch (error) {
       if (!controller.signal.aborted) {
-        const retryId = createId();
-        replaceMessage(chatId, pendingId, {
-          sender: "assistant",
-          text: error.message || "AGROBOT could not reply. Please retry.",
-          error: true,
-          retryId,
-        });
-        retryActionsRef.current.set(retryId, () =>
-          runRequest({ chatId, request }),
-        );
+        const localCropPlan = offlineFallback?.();
+        if (localCropPlan) {
+          replaceMessage(chatId, pendingId, {
+            sender: "assistant",
+            text: localCropPlan.copyText,
+            localCropPlan,
+          });
+        } else {
+          const retryId = createId();
+          replaceMessage(chatId, pendingId, {
+            sender: "assistant",
+            text: error.message || "AGROBOT could not reply. Please retry.",
+            error: true,
+            retryId,
+          });
+          retryActionsRef.current.set(retryId, () =>
+            runRequest({ chatId, request, offlineFallback }),
+          );
+        }
       } else {
         replaceMessage(chatId, pendingId, null);
       }
@@ -327,11 +347,35 @@ const Chatbot = () => {
     retry();
   };
 
+  const handleGuidedFormChange = (field, value) => {
+    setGuidedForm((previous) => ({
+      ...previous,
+      [field]: value,
+      ...(field === "cropName" ? { topicId: "" } : {}),
+    }));
+  };
+
   const handleSendMessage = async (suggestedText) => {
-    const text = (suggestedText ?? input).trim();
+    const text =
+      mode === "form"
+        ? cropGuidance.buildGuidedQuestion({
+            ...guidedForm,
+            additionalQuestion: suggestedText ?? input,
+          })
+        : (suggestedText ?? input).trim();
     const image = attachment;
+    const offlineFallback =
+      mode === "form"
+        ? (photoWasNotAnalyzed = false) =>
+            cropGuidance.buildLocalCropAnswer({
+              ...guidedForm,
+              additionalQuestion: suggestedText ?? input,
+              photoWasNotAnalyzed,
+            })
+        : undefined;
     if (
       (!text && !image) ||
+      (mode === "form" && !isGuidedFormValid) ||
       sendLockRef.current ||
       activeRequestRef.current ||
       imageRequestRef.current ||
@@ -395,6 +439,7 @@ const Chatbot = () => {
           question: text,
           history,
           selectionId: imageSelectionRef.current,
+          offlineFallback,
         });
         return;
       }
@@ -410,6 +455,7 @@ const Chatbot = () => {
               history,
               signal,
             ),
+          offlineFallback,
         });
         return;
       }
@@ -417,6 +463,7 @@ const Chatbot = () => {
       await runRequest({
         chatId,
         request: (signal) => sendChatMessage(text, history, signal),
+        offlineFallback,
       });
     } finally {
       sendLockRef.current = false;
@@ -430,6 +477,7 @@ const Chatbot = () => {
     question,
     history = [],
     selectionId,
+    offlineFallback,
   }) => {
     if (
       imageRequestRef.current ||
@@ -507,6 +555,7 @@ const Chatbot = () => {
           chatId,
           request: (signal) =>
             sendImageQuestion(image, analysis, question, history, signal),
+          offlineFallback,
         });
       }
       return analysis;
@@ -515,23 +564,33 @@ const Chatbot = () => {
         !controller.signal.aborted &&
         selectionId === imageSelectionRef.current
       ) {
-        const retryId = createId();
-        replaceMessage(chatId, pendingId, {
-          sender: "assistant",
-          text: error.message || "Couldn't analyze, try again.",
-          error: true,
-          retryId,
-        });
-        retryActionsRef.current.set(retryId, () =>
-          runImageAnalysis({
-            image,
-            chatId,
-            imageMessageId,
-            question,
-            history,
-            selectionId,
-          }),
-        );
+        const localCropPlan = offlineFallback?.(true);
+        if (localCropPlan) {
+          replaceMessage(chatId, pendingId, {
+            sender: "assistant",
+            text: localCropPlan.copyText,
+            localCropPlan,
+          });
+        } else {
+          const retryId = createId();
+          replaceMessage(chatId, pendingId, {
+            sender: "assistant",
+            text: error.message || "Couldn't analyze, try again.",
+            error: true,
+            retryId,
+          });
+          retryActionsRef.current.set(retryId, () =>
+            runImageAnalysis({
+              image,
+              chatId,
+              imageMessageId,
+              question,
+              history,
+              selectionId,
+              offlineFallback,
+            }),
+          );
+        }
       } else {
         replaceMessage(chatId, pendingId, null);
       }
@@ -603,6 +662,12 @@ const Chatbot = () => {
   const isEmpty = messages.length === 0;
   const isRequestBusy = isGenerating || isCheckingImage;
   const isBusy = isRequestBusy || isPreparingImage;
+  const hasGuidedSelection = Boolean(guidedForm.cropName && guidedForm.topicId);
+  const isGuidedAreaValid = cropGuidance.isValidArea(
+    guidedForm.area,
+    guidedForm.unitName,
+  );
+  const isGuidedFormValid = hasGuidedSelection && isGuidedAreaValid;
   const composerProps = {
     value: input,
     onChange: setInput,
@@ -618,8 +683,17 @@ const Chatbot = () => {
     imageError,
     placeholder: attachment || photoContext?.analysis
       ? "Ask anything about this farm photo..."
-      : "Ask about your crop…",
+      : mode === "form"
+        ? "Add a specific question (optional)…"
+        : "Ask about your crop…",
     onStop: handleStop,
+    mode,
+    guidedForm,
+    onGuidedFormChange: handleGuidedFormChange,
+    isGuidedFormValid,
+    cropGroups: cropGuidance.cropGroups,
+    cropUnits: cropGuidance.units,
+    getCropTopics: cropGuidance.getCropTopics,
   };
 
   return (
@@ -644,6 +718,11 @@ const Chatbot = () => {
         onSelectChat={handleSelectChat}
         onDeleteChat={handleDeleteChat}
         onClearChats={handleClearChats}
+        mode={mode}
+        onModeChange={(nextMode) => {
+          setMode(nextMode);
+          setIsSidebarOpen(false);
+        }}
       />
       <main className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden">
         <img
@@ -656,7 +735,7 @@ const Chatbot = () => {
           src={bottomRightOverlay}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-0 z-0 h-auto max-h-[55%] w-[min(26rem,85%)] object-contain object-right-bottom opacity-[0.2] sm:w-[min(20rem,75%)]"
+          className="pointer-events-none absolute bottom-0 right-0 z-0 h-auto max-h-[55%] w-[min(25rem,85%)] object-contain object-right-bottom opacity-[0.2] sm:w-[min(16rem,75%)]"
         />
         <header className="relative z-10 flex h-14 shrink-0 items-center gap-3 border-b border-primary/10 px-4 md:hidden">
           <button

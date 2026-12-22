@@ -11,6 +11,71 @@ const TypingDots = () => (
   </span>
 );
 
+const LocalCropPlan = ({ plan }) => (
+  <section
+    className="mb-3 w-full max-w-xl rounded-2xl border border-primary/20 bg-white p-4 sm:p-5"
+    aria-label={plan.heading}
+  >
+    <h3 className="font-display text-xl font-bold text-ink">{plan.heading}</h3>
+    {plan.photoNote && (
+      <p className="mt-2 text-sm text-ink/75">{plan.photoNote}</p>
+    )}
+    <p className="mt-3 leading-relaxed text-ink/85">{plan.summary}</p>
+    {plan.facts.length > 0 && (
+      <dl className="mt-4 grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
+        {plan.facts.map(({ label, value }) => (
+          <div key={label} className="border-t border-primary/10 pt-2">
+            <dt className="text-sm text-ink/65">{label}</dt>
+            <dd className="mt-0.5 font-semibold text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    <div className="mt-4 border-t border-primary/15 pt-3">
+      <h4 className="text-sm font-semibold text-ink">Planting rate per acre</h4>
+      {plan.plantingRates.length > 0 ? (
+        <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
+          {plan.plantingRates.map(({ label, value }) => (
+            <div key={label}>
+              <dt className="text-ink/65">{label}</dt>
+              <dd className="font-semibold text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="mt-1 text-sm text-ink/75">
+          No planting rate is listed for this crop.
+        </p>
+      )}
+    </div>
+    {plan.areaEstimate ? (
+      <div className="mt-4 border-t border-primary/15 pt-3">
+        <h4 className="text-sm font-semibold text-ink">
+          Estimated for {plan.areaEstimate.area}
+        </h4>
+        <p className="mt-1 text-sm text-ink/70">
+          About {plan.areaEstimate.acres.toFixed(3)} acres
+        </p>
+        <dl className="mt-2 grid grid-cols-2 gap-3">
+          {plan.areaEstimate.quantities.map(({ label, value }) => (
+            <div key={label}>
+              <dt className="text-sm text-ink/65">{label}</dt>
+              <dd className="font-semibold text-primary">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 text-sm text-ink/70">
+          Estimated proportionally from the per-acre rate. Confirm local guidance before sowing.
+        </p>
+      </div>
+    ) : (
+      <p className="mt-3 text-sm text-ink/70">
+        {plan.areaPrompt}
+      </p>
+    )}
+  </section>
+);
+
 const Message = ({
   message,
   onRetry,
@@ -72,7 +137,10 @@ const Message = ({
         ) : (
           <>
             {message.diagnosis && <DiagnosisCard analysis={message.diagnosis} />}
-            {message.text && (
+            {message.localCropPlan && (
+              <LocalCropPlan plan={message.localCropPlan} />
+            )}
+            {!message.localCropPlan && message.text && (
               <div className={`markdown-content ${message.error ? "text-[#8a2c20]" : ""}`}>
                 <ReactMarkdown>{message.text}</ReactMarkdown>
               </div>

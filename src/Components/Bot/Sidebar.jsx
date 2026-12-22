@@ -11,6 +11,8 @@ const Sidebar = ({
   onSelectChat,
   onDeleteChat,
   onClearChats,
+  mode,
+  onModeChange,
 }) => {
   const [chatToDelete, setChatToDelete] = useState(null);
   const cancelDeleteRef = useRef(null);
@@ -67,7 +69,7 @@ const Sidebar = ({
       />
     )}
     <aside
-      className={`fixed inset-y-0 left-0 z-40 isolate overflow-hidden bg-sidebar w-[min(82vw,18rem)] px-3 py-4 text-white transition-transform duration-200 md:static md:z-auto md:w-64 md:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-40 isolate w-[min(90vw,22rem)] shrink-0 overflow-hidden bg-sidebar px-3 py-4 text-white transition-transform duration-200 md:static md:z-auto md:w-[22rem] md:translate-x-0 ${
         isOpen ? "translate-x-0" : "-translate-x-full"
       }`}
       aria-label="Chat history"
@@ -76,7 +78,7 @@ const Sidebar = ({
         src={sidebarBelow}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-1 h-50 w-full object-cover object-bottom opacity-[0.28]"
+        className="pointer-events-none absolute inset-x-0 -bottom-5 z-1 h-50 w-full object-cover object-bottom opacity-[0.25]"
       />
       <div className="relative z-10 flex h-full flex-col">
         <div className="flex items-center justify-between px-2 pb-5">
@@ -105,6 +107,52 @@ const Sidebar = ({
           <i className="fa-solid fa-plus text-sun" aria-hidden="true"></i>
           New chat
         </button>
+
+        <section className="mt-5" aria-labelledby="chat-mode-title">
+          <h2
+            id="chat-mode-title"
+            className="px-3 pb-2 text-sm font-semibold text-white/65"
+          >
+            Chat mode
+          </h2>
+          <div
+            className="grid grid-cols-2 gap-1 rounded-xl bg-black/15 p-1"
+            role="group"
+            aria-label="Choose chat mode"
+          >
+            <button
+              type="button"
+              onClick={() => onModeChange("ai")}
+              aria-pressed={mode === "ai"}
+              className={`flex min-h-10 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold focus-visible:outline-sun ${
+                mode === "ai"
+                  ? "bg-white text-primary"
+                  : "text-white/75 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <i className="fa-solid fa-comments" aria-hidden="true"></i>
+              AI mode
+            </button>
+            <button
+              type="button"
+              onClick={() => onModeChange("form")}
+              aria-pressed={mode === "form"}
+              className={`flex min-h-10 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold focus-visible:outline-sun ${
+                mode === "form"
+                  ? "bg-white text-primary"
+                  : "text-white/75 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <i className="fa-solid fa-list-check" aria-hidden="true"></i>
+              Crop & seed planner
+            </button>
+          </div>
+          <p className="px-3 pt-2 text-xs leading-relaxed text-white/65">
+            {mode === "form"
+              ? "Choose a crop and land area to estimate its seed needs."
+              : "Ask any agriculture question in your own words."}
+          </p>
+        </section>
 
         <h2 className="px-3 pb-2 pt-7 text-sm font-semibold text-white/65">
           Chat history
@@ -159,7 +207,7 @@ const Sidebar = ({
           type="button"
           onClick={onClearChats}
           disabled={!chats.length}
-          className="mt-3 flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-sun disabled:cursor-not-allowed disabled:opacity-40"
+          className="z-10 mt-3 flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-sun disabled:cursor-not-allowed disabled:opacity-40"
         >
           <i className="fa-solid fa-trash-can text-sun" aria-hidden="true"></i>
           Clear all chats
